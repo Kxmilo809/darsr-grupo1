@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Informe Técnico ISO/IEC 27001 — Empresa INKA (Grupo 1)</title>
+  <style>
+    :root { --primary: #0f2942; --accent: #1d4ed8; --ok: #15803d; --bg: #f8fafc; --border: #cbd5e1; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: #1e293b; line-height: 1.55; }
+    header { background: var(--primary); color: #fff; padding: 2rem 1.5rem; }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+    header h1 { font-size: 1.65rem; margin-bottom: .35rem; }
+    header p { color: #93c5fd; font-size: .95rem; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; margin: 1.25rem auto; padding: 0 1.5rem; max-width: 1080px; }
+    .btn-pdf { background: var(--accent); color: #fff; border: none; padding: .65rem 1.2rem; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    section { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 1.5rem; margin: 0 auto 1.5rem; max-width: 1080px; }
+    h2 { color: var(--primary); font-size: 1.2rem; border-bottom: 2px solid #e2e8f0; padding-bottom: .45rem; margin-bottom: 1rem; }
+    .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .85rem; }
+    .meta-box { background: #f1f5f9; padding: .85rem; border-radius: 6px; font-size: .9rem; }
+    .meta-box strong { display: block; color: var(--primary); font-size: .78rem; text-transform: uppercase; }
+    table { width: 100%; border-collapse: collapse; font-size: .88rem; margin-top: .5rem; }
+    th, td { border: 1px solid var(--border); padding: .65rem; text-align: left; vertical-align: top; }
+    th { background: #f1f5f9; color: var(--primary); }
+    .badge { display: inline-block; padding: .2rem .55rem; border-radius: 4px; font-weight: 700; font-size: .78rem; background: #dcfce7; color: var(--ok); }
+    .badge-crit { background: #fee2e2; color: #991b1b; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 1rem; border-radius: 6px; overflow-x: auto; font-size: .82rem; }
+    @media print { .toolbar { display: none; } body { background: #fff; } section { border: none; padding: .5rem 0; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Diseño de Arquitectura de Redes Seguras — Empresa INKA</h1>
+      <p>Migración Cloud AWS, Remediación de Vulnerabilidades, SoA ISO/IEC 27001:2022 y Compliance-as-Code</p>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <span><strong>Grupo N=1</strong> | Integrantes: Camilo Caroca y Nicolás Munizaga</span>
+    <button class="btn-pdf" onclick="window.print()">Exportar Informe Final (PDF)</button>
+  </div>
+
+  <section>
+    <h2>1. Resumen Ejecutivo y Parámetros de Infraestructura AWS</h2>
+    <div class="meta-grid" id="meta-container">
+      <div class="meta-box"><strong>VPC / Segmentación</strong>10.1.0.0/16 (Pública: 10.1.1.0/24 | Privada: 10.1.2.0/24)</div>
+      <div class="meta-box"><strong>Servidor Web (EC2)</strong>IP Pública: 52.90.73.188 | Privada: 10.1.1.12 (TLS 443)</div>
+      <div class="meta-box"><strong>Base de Datos (EC2)</strong>IP Privada: 10.1.2.167 (Sin IP pública, MariaDB inka_g1)</div>
+      <div class="meta-box"><strong>Trazabilidad y Cifrado</strong>EBS AES-256 + CloudTrail (trail_inka_g1)</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Hallazgos Críticos Auditados y Remediación Aplicada</h2>
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Vulnerabilidad Detectada (On-Premise)</th><th>Severidad</th><th>Remediación Ejecutada en AWS</th><th>Control ISO 27001</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>H-G1-01</td><td>Acceso libre sin autenticación a <code>admin.php</code> exponiendo PII (RUT, correos, direcciones).</td><td><span class="badge badge-crit">Crítica</span></td><td>Autenticación administrativa con <code>password_verify()</code> (BCRYPT) y cookies de sesión seguras (HttpOnly, SameSite=Strict).</td><td>A.5.15 / A.8.5</td></tr>
+        <tr><td>H-G1-02</td><td>Exposición pública de respaldo <code>/backup/config.php.bak</code> con credenciales en texto claro.</td><td><span class="badge badge-crit">Crítica</span></td><td>Eliminación del directorio <code>backup/</code> y bloqueo explícito vía directiva <code>FilesMatch</code> en Apache.</td><td>A.8.12 / A.8.9</td></tr>
+        <tr><td>H-G1-03</td><td>Credenciales de BD hardcodeadas en <code>config.php</code> dentro del webroot.</td><td><span class="badge badge-crit">Alta</span></td><td>Externalización hacia <code>/etc/inka/db.env</code> fuera de <code>/var/www/html</code> con permisos <code>640 root:www-data</code>.</td><td>A.8.9 / A.8.12</td></tr>
+        <tr><td>H-G1-04</td><td>Usuario <code>inka_app@'%'</code> con <code>ALL PRIVILEGES</code> desde cualquier origen.</td><td><span class="badge badge-crit">Alta</span></td><td>Creación de <code>inka_app_g1@'10.1.1.%'</code> restringido únicamente a <code>SELECT, INSERT, UPDATE</code> sobre <code>inka_g1</code>.</td><td>A.8.2 / A.8.5</td></tr>
+        <tr><td>H-G1-05</td><td>Tráfico web en texto claro sobre HTTP (puerto 80) sin cifrado.</td><td><span class="badge badge-crit">Alta</span></td><td>Certificado TLS/HTTPS activo en puerto 443 y cabeceras <code>X-Frame-Options</code> y <code>X-Content-Type-Options</code>.</td><td>A.8.24</td></tr>
+        <tr><td>H-G1-06</td><td>Base de datos expuesta en red plana sin aislamiento ni control de egress/ingress.</td><td><span class="badge badge-crit">Alta</span></td><td>Instancia BD desplegada en subred privada <code>10.1.2.0/24</code> sin IP pública; SG admite puerto 3306 solo desde <code>sg-web-g1</code>.</td><td>A.8.20 / A.8.22</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>3. Resultados en Vivo — Auditoría Automatizada (Compliance-as-Code)</h2>
+    <p style="margin-bottom:.75rem;font-size:.9rem;">Evidencia extraída dinámicamente desde <code>data/proyecto-grupo1.json</code> (<span id="fecha-auditoria">cargando...</span>):</p>
+    <table>
+      <thead>
+        <tr><th>Prueba</th><th>Control SoA</th><th>Hallazgo</th><th>Control Verificado</th><th>Evidencia Técnica</th><th>Estado</th></tr>
+      </thead>
+      <tbody id="checks-body">
+        <tr><td colspan="6">Cargando resultados de auditoría...</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>4. Arquitectura Lógica Endurecida (VPC 10.1.0.0/16)</h2>
+    <pre>
+[Internet / Cliente HTTPS]
+         │ (TCP 443 TLS)
+         ▼
+┌──────────────────────────────────────────────────────────────┐
+│ VPC: vpc-inka-g1 (10.1.0.0/16) | CloudTrail: trail_inka_g1   │
+│                                                              │
+│  ┌─────────────────────────┐    ┌─────────────────────────┐  │
+│  │ Subred Pública          │    │ Subred Privada          │  │
+│  │ 10.1.1.0/24             │    │ 10.1.2.0/24             │  │
+│  │                         │    │ (Sin IP Pública)        │  │
+│  │ [EC2 Web: 10.1.1.12]    │───►│ [EC2 DB: 10.1.2.167]    │  │
+│  │ SG: sg-web-g1           │3306│ SG: sg-db-g1            │  │
+│  │ Apache + PHP + db.env   │    │ MariaDB (inka_g1)       │  │
+│  │ EBS Cifrado (AES-256)   │    │ EBS Cifrado (AES-256)   │  │
+│  └─────────────────────────┘    └─────────────────────────┘  │
+└──────────────────────────────────────────────────────────────┘</pre>
+  </section>
+
+  <script>
+    fetch('data/proyecto-grupo1.json')
+      .then(r => r.json())
+      .then(data => {
+        document.getElementById('fecha-auditoria').textContent = data.metadata.fecha_auditoria;
+        const tbody = document.getElementById('checks-body');
+        tbody.innerHTML = '';
+        data.compliance_checks.forEach(item => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><strong>${item.id_prueba}</strong></td>
+            <td>${item.control_soa}</td>
+            <td>${item.hallazgo_ref}</td>
+            <td>${item.descripcion}</td>
+            <td><code>${item.evidencia}</code></td>
+            <td><span class="badge">${item.estado}</span></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      })
+      .catch(err => {
+        document.getElementById('checks-body').innerHTML =
+          '<tr><td colspan="6">Error cargando data/proyecto-grupo1.json: ' + err + '</td></tr>';
+      });
+  </script>
+</body>
+</html>

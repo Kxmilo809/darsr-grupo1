@@ -1,0 +1,79 @@
+{
+  "metadata": {
+    "grupo": "1",
+    "integrantes": [
+      "Camilo Caroca",
+      "Nicolás Munizaga"
+    ],
+    "fecha_auditoria": "2026-11-29T20:50:27.983458+00:00",
+    "vpc_cidr": "10.1.0.0/16",
+    "web_public_ip": "52.90.73.188",
+    "db_private_ip": "10.1.2.167"
+  },
+  "compliance_checks": [
+    {
+      "id_prueba": "CHK-01",
+      "control_soa": "A.8.5",
+      "hallazgo_ref": "H-G1-04",
+      "descripcion": "Identidad controlada bajo mínimo privilegio (STS / IAM)",
+      "evidencia": "ARN activo: arn:aws:sts::605424942687:assumed-role/voclabs/user4939332=camilo",
+      "estado": "CUMPLE"
+    },
+    {
+      "id_prueba": "CHK-02",
+      "control_soa": "A.8.22",
+      "hallazgo_ref": "H-G1-06",
+      "descripcion": "VPC 10.1.0.0/16 configurada con aislamiento público/privado",
+      "evidencia": "VPC ID: vpc-082c8dd045625bc8f",
+      "estado": "CUMPLE"
+    },
+    {
+      "id_prueba": "CHK-03",
+      "control_soa": "A.8.20",
+      "hallazgo_ref": "H-G1-06",
+      "descripcion": "Puerto 3306 (MariaDB) inaccesible desde Internet",
+      "evidencia": "TCP 52.90.73.188:3306 -> BLOQUEADA/FILTRADA",
+      "estado": "CUMPLE"
+    },
+    {
+      "id_prueba": "CHK-04",
+      "control_soa": "A.8.24",
+      "hallazgo_ref": "H-G1-08",
+      "descripcion": "Volúmenes EBS de instancias activas cifrados en reposo (AES-256)",
+      "evidencia": "Volúmenes en uso: 2 | Cifrados: 2",
+      "estado": "CUMPLE"
+    },
+    {
+      "id_prueba": "CHK-05",
+      "control_soa": "A.8.15",
+      "hallazgo_ref": "H-G1-08",
+      "descripcion": "AWS CloudTrail habilitado y registrando eventos administrativos",
+      "evidencia": "Trail activo: trail_inka_g1 (IsLogging=True)",
+      "estado": "CUMPLE"
+    },
+    {
+      "id_prueba": "CHK-06",
+      "control_soa": "A.8.24",
+      "hallazgo_ref": "H-G1-05",
+      "descripcion": "Plataforma web operativa sobre TLS/HTTPS (puerto 443)",
+      "evidencia": "HTTPS GET /index.php -> HTTP 200",
+      "estado": "CUMPLE"
+    },
+    {
+      "id_prueba": "CHK-07",
+      "control_soa": "A.8.12",
+      "hallazgo_ref": "H-G1-02",
+      "descripcion": "Denegación de acceso a archivos de respaldo (.bak)",
+      "evidencia": "GET /backup/config.php.bak -> HTTP 404",
+      "estado": "CUMPLE"
+    },
+    {
+      "id_prueba": "CHK-08",
+      "control_soa": "A.5.15",
+      "hallazgo_ref": "H-G1-01",
+      "descripcion": "Panel admin.php exige autenticación y oculta PII",
+      "evidencia": "GET /admin.php sin sesión -> HTTP 200 | PII oculta: True",
+      "estado": "CUMPLE"
+    }
+  ]
+}
