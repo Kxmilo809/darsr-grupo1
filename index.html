@@ -127,5 +127,14 @@
           '<tr><td colspan="6">Error cargando data/proyecto-grupo1.json: ' + err + '</td></tr>';
       });
   </script>
+  <section>
+  <h2>5. Procedimiento de Activación y Exigencia de MFA en AWS IAM (Control A.8.5)</h2>
+  <p style="margin-bottom:.75rem;font-size:.9rem;">Debido a las restricciones de federación de AWS Academy Learner Lab, se documenta el procedimiento estándar de habilitación y cumplimiento obligatorio de Autenticación Multifactor (MFA) en IAM:</p>
+  <ol style="margin-left:1.5rem;margin-bottom:1rem;font-size:.9rem;">
+    <li><strong>Asignación de dispositivo TOTP:</strong> En la consola de <strong>AWS IAM &rarr; Usuarios</strong>, seleccionar el usuario administrativo, abrir la pestaña <em>Credenciales de seguridad</em> y hacer clic en <em>Asignar dispositivo MFA</em>.</li>
+    <li><strong>Vinculación:</strong> Elegir <em>Aplicación de autenticación</em>, escanear el código QR con Google/Microsoft Authenticator e ingresar dos códigos TOTP consecutivos para activar el token.</li>
+    <li><strong>Exigencia mediante Política IAM:</strong> Crear y adjuntar al grupo administrativo una política con la condición <code>"BoolIfExists": {"aws:MultiFactorAuthPresent": "false"}</code> y efecto <code>Deny</code> sobre todos los servicios de AWS mientras no exista una sesión autenticada con MFA.</li>
+  </ol>
+</section>
 </body>
 </html>
